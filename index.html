@@ -1,0 +1,1210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SNP500</title>
+
+  <style>
+    :root{
+      --bg:#0b0b0c;
+      --paper:#ffffff;
+      --ink:#0f0f10;
+      --muted:#5b5b5f;
+      --line:#d9d9de;
+
+      --accent-yellow:#ffe600;
+      --accent-green:#2cff5a;
+      --accent-cyan:#00d9ff;
+      --accent-magenta:#ff00b8;
+
+      --shadow: 0 10px 35px rgba(0,0,0,.25);
+      --radius: 14px;
+
+      /* breakpoints */
+      --bp-tab: 768px;
+      --bp-desk: 1100px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color: var(--ink);
+      background: radial-gradient(1200px 800px at 50% 0%, rgba(255,230,0,.18), transparent 60%),
+                  radial-gradient(900px 700px at 15% 30%, rgba(0,217,255,.10), transparent 55%),
+                  radial-gradient(900px 700px at 85% 40%, rgba(255,0,184,.08), transparent 55%),
+                  linear-gradient(180deg, #050506, #0b0b0c 60%, #050506);
+      overflow-x:hidden;
+    }
+
+    /* full desktop background “extends” */
+    .bg-extend{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+    .bg-extend::before{
+      content:"";
+      position:absolute;
+      inset:-60px;
+      background:
+        radial-gradient(1200px 900px at 20% 10%, rgba(46,255,90,.12), transparent 60%),
+        radial-gradient(1100px 900px at 80% 20%, rgba(255,230,0,.14), transparent 62%),
+        radial-gradient(900px 900px at 50% 90%, rgba(0,217,255,.10), transparent 60%);
+      filter: blur(0px);
+    }
+    .bg-extend::after{
+      content:"";
+      position:absolute;
+      inset:0;
+      background-image: linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,.55));
+      mix-blend-mode:multiply;
+      opacity:.9;
+    }
+
+    /* scattered media layer */
+    .scatter-layer{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:1;
+      overflow:hidden;
+    }
+    .scatter{
+      position:absolute;
+      opacity:.28;
+      filter: saturate(1.05) contrast(1.05);
+      transform: translate(-50%,-50%);
+      will-change: transform;
+      transition: opacity .2s ease;
+    }
+    .scatter img{
+      display:block;
+      height:auto;
+      width: min(220px, 28vw);
+      max-width: 260px;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 25px rgba(0,0,0,.35));
+    }
+    .scatter.is-gif img{
+      width:min(240px, 32vw);
+      max-width: 280px;
+    }
+
+    /* top bar */
+    header{
+      position:sticky;
+      top:0;
+      z-index:10;
+      background: linear-gradient(180deg, rgba(0,0,0,.88), rgba(0,0,0,.76));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(10px);
+    }
+    .topbar{
+      display:flex;
+      align-items:center;
+      gap:14px;
+      padding: 14px 16px;
+      max-width: 1200px;
+      margin:0 auto;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:12px;
+      min-width: 0;
+      flex:1;
+    }
+    .brand h1{
+      margin:0;
+      font-weight: 900;
+      letter-spacing: .6px;
+      color:#fff;
+      font-size: 28px;
+      line-height:1;
+      white-space:nowrap;
+    }
+    .logo{
+      width:44px;
+      height:44px;
+      border-radius: 12px;
+      background: rgba(255,255,255,.08);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: 0 10px 25px rgba(0,0,0,.25);
+    }
+    /* ✅ DON’T CROP LOGO */
+    .logo img{
+      width:100%;
+      height:100%;
+      object-fit:contain; /* changed from cover */
+      background: transparent;
+    }
+
+    .social{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .icon-btn{
+      width:40px;
+      height:40px;
+      display:grid;
+      place-items:center;
+      border-radius: 999px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      box-shadow: 0 8px 20px rgba(0,0,0,.28);
+      cursor:pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .icon-btn:hover{
+      transform: translateY(-1px);
+      background: rgba(255,255,255,.10);
+      border-color: rgba(255,255,255,.16);
+    }
+    .icon-btn img{
+      width:20px;height:20px;object-fit:contain; filter: invert(1);
+      opacity:.95;
+    }
+
+    /* nav */
+    nav{
+      border-top:1px solid rgba(255,255,255,.06);
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: rgba(30,30,32,.55);
+    }
+    .nav-inner{
+      max-width:1200px;
+      margin:0 auto;
+      padding: 10px 16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .tabs{
+      display:flex;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .tab{
+      font-weight:800;
+      letter-spacing:.4px;
+      color:#fff;
+      text-decoration:none;
+      font-size: 13px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border:1px solid transparent;
+      opacity:.92;
+    }
+    .tab:hover{
+      border-color: rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+    }
+    .tab.active{ color: var(--accent-yellow); }
+
+    .mini{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      color: rgba(255,255,255,.75);
+      font-size:12px;
+      white-space:nowrap;
+    }
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(0,0,0,.30);
+    }
+
+    /* ticker strip */
+    .ticker-strip{
+      background: rgba(0,0,0,.65);
+      border-top: 1px solid rgba(255,255,255,.06);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      overflow:hidden;
+    }
+    .ticker-row{
+      display:flex;
+      gap:8px;
+      padding: 10px 0;
+      width:max-content;
+      animation: scroll 26s linear infinite;
+    }
+    .ticker-item{
+      color:#fff;
+      font-weight:900;
+      font-size: 12px;
+      letter-spacing:.4px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.06);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      min-width: 140px;
+      justify-content:space-between;
+    }
+    .chg.up{ color: var(--accent-green); }
+    .chg.down{ color: #ff3b30; }
+    @keyframes scroll{
+      from{ transform: translateX(0); }
+      to{ transform: translateX(-50%); }
+    }
+    .ticker-wrap{
+      max-width: 1200px;
+      margin:0 auto;
+      padding:0 16px;
+      position:relative;
+    }
+    .ticker-wrap:before,.ticker-wrap:after{
+      content:"";
+      position:absolute;
+      top:0; bottom:0;
+      width:70px;
+      pointer-events:none;
+      z-index:2;
+    }
+    .ticker-wrap:before{
+      left:0;
+      background: linear-gradient(90deg, rgba(0,0,0,.85), rgba(0,0,0,0));
+    }
+    .ticker-wrap:after{
+      right:0;
+      background: linear-gradient(270deg, rgba(0,0,0,.85), rgba(0,0,0,0));
+    }
+
+    /* main layout */
+    main{
+      position:relative;
+      z-index:2;
+      padding: 18px 0 60px;
+    }
+    .paper{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+    .paper-card{
+      background: var(--paper);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      border: 1px solid rgba(0,0,0,.10);
+    }
+
+    /* hero grid like a newspaper */
+    .hero{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:0;
+      border-bottom:1px solid var(--line);
+    }
+    .hero-left{
+      padding: 18px;
+      border-right:1px solid var(--line);
+    }
+    .hero-right{
+      padding: 18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      align-items:center;
+      justify-content:flex-start;
+    }
+
+    .frame{
+      border:1px solid var(--line);
+      border-radius: 10px;
+      overflow:hidden;
+      background:#f7f7fa;
+      position:relative;
+    }
+    /* ✅ HERO + ARTICLE MEDIA: SHOW 100% (no crop) */
+    .frame .media{
+      width:100%;
+      aspect-ratio: 16/9;
+      background: #111;
+      display:block;
+      object-fit: contain;     /* changed from cover */
+      object-position: center;
+    }
+    .caption{
+      font-size:12px;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-top:1px solid var(--line);
+      background:#fff;
+      text-align:center;
+      font-style: italic;
+    }
+
+    .kicker{
+      font-size:12px;
+      letter-spacing:.12em;
+      text-transform:uppercase;
+      color:#777;
+      font-weight:900;
+      margin: 2px 0 6px;
+    }
+    .headline{
+      margin:0;
+      font-size: 30px;
+      line-height: 1.05;
+      letter-spacing:-.02em;
+      font-weight: 950;
+    }
+    .lede{
+      margin: 10px 0 0;
+      color:#222;
+      font-size: 13.6px;
+      line-height:1.55;
+      max-width: 70ch;
+    }
+
+    .coin-block{
+      width: 100%;
+      max-width: 320px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      padding: 12px;
+      border:1px solid var(--line);
+      border-radius: 12px;
+      background:#fff;
+    }
+    .coin-block .coin{
+      width: 190px;
+      height: 190px;
+      object-fit:contain;
+      filter: drop-shadow(0 14px 22px rgba(0,0,0,.25));
+    }
+    .coin-title{
+      margin:0;
+      font-weight: 950;
+      font-size: 18px;
+      text-align:center;
+      letter-spacing:-.01em;
+    }
+    .coin-sub{
+      margin:0;
+      color:#333;
+      font-size: 13px;
+      text-align:center;
+      line-height:1.4;
+    }
+
+    .btn{
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      border-radius: 999px;
+      padding: 10px 12px;
+      font-weight: 900;
+      text-decoration:none;
+      border:1px solid transparent;
+      cursor:pointer;
+      user-select:none;
+    }
+    .btn img{ width:16px;height:16px; object-fit:contain; }
+    .btn.eth{ background: var(--accent-magenta); color:#fff; }
+    .btn.sol{ background: #007bff; color:#fff; }
+    .btn.base{ background: #1a73e8; color:#fff; }
+    .btn:hover{ filter: brightness(1.05); }
+
+    .subheads{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:0;
+      border-bottom:1px solid var(--line);
+    }
+    .subhead{
+      padding: 14px 18px;
+      border-right:1px solid var(--line);
+      font-weight: 950;
+      line-height:1.1;
+      min-height: 70px;
+    }
+    .subhead:last-child{ border-right:none; }
+    .subhead small{
+      display:block;
+      font-weight: 900;
+      color:#777;
+      text-transform:uppercase;
+      letter-spacing:.12em;
+      margin-bottom:6px;
+      font-size:11px;
+    }
+
+    /* section grid */
+    .section{
+      padding: 18px;
+      border-bottom:1px solid var(--line);
+    }
+    .section:last-child{ border-bottom:none; }
+
+    .grid-3{
+      display:grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap:18px;
+      align-items:start;
+    }
+    .col-card{
+      border:1px solid var(--line);
+      border-radius: 12px;
+      overflow:hidden;
+      background:#fff;
+    }
+    .col-card .pad{ padding:14px; }
+    .h2{
+      margin:0 0 8px;
+      font-size: 22px;
+      letter-spacing:-.02em;
+      font-weight: 950;
+    }
+    .p{
+      margin:0;
+      color:#222;
+      font-size:13.5px;
+      line-height:1.6;
+    }
+    .muted{ color: var(--muted); }
+
+    /* media gallery */
+    .gallery{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:14px;
+    }
+    .thumb{
+      border:1px solid var(--line);
+      border-radius: 12px;
+      overflow:hidden;
+      background:#f6f6f8;
+    }
+    /* ✅ GALLERY: SHOW FULL IMAGE (no crop) */
+    .thumb img, .thumb video{
+      width:100%;
+      height:auto;             /* changed from fixed 190px */
+      aspect-ratio: 16/9;      /* keeps the grid uniform */
+      object-fit: contain;     /* changed from cover */
+      object-position:center;
+      display:block;
+      background:#111;
+    }
+    .thumb .tcap{
+      padding:10px 12px;
+      font-weight: 900;
+      font-size: 13px;
+      border-top:1px solid var(--line);
+    }
+
+    /* roadmap */
+    .roadmap{
+      position:relative;
+      overflow:hidden;
+    }
+    .roadmap-head{
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:12px;
+    }
+    .roadmap-head .h2{ margin:0; }
+    .roadmap-head .hint{
+      font-size:12px;
+      color: var(--muted);
+      font-weight:800;
+    }
+    .timeline{
+      position:relative;
+      padding: 10px 0 8px;
+    }
+    .timeline::before{
+      content:"";
+      position:absolute;
+      left:18px;
+      right:18px;
+      top:34px;
+      height:3px;
+      background: linear-gradient(90deg, rgba(0,0,0,.15), rgba(0,0,0,.06), rgba(0,0,0,.15));
+      border-radius: 999px;
+    }
+    .phases{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:14px;
+    }
+    .phase{
+      position:relative;
+      border:1px solid var(--line);
+      border-radius: 14px;
+      overflow:hidden;
+      background:#fff;
+      box-shadow: 0 10px 22px rgba(0,0,0,.10);
+    }
+    .phase img{
+      width:100%;
+      height: 240px;
+      object-fit:contain;
+      object-position:center;
+      background: radial-gradient(circle at 50% 30%, rgba(255,230,0,.20), transparent 55%),
+                  #0b0b0c;
+      display:block;
+    }
+    .phase .meta{
+      padding:12px;
+      border-top:1px solid var(--line);
+      background:#fff;
+    }
+    .phase .tag{
+      font-weight: 950;
+      font-size: 12px;
+      letter-spacing:.14em;
+      text-transform:uppercase;
+      color:#777;
+      margin-bottom:6px;
+    }
+    .phase .title{
+      margin:0;
+      font-weight: 950;
+      font-size: 15px;
+      letter-spacing:-.01em;
+    }
+    .phase .desc{
+      margin:8px 0 0;
+      color:#333;
+      font-size: 13px;
+      line-height:1.45;
+    }
+
+    /* footer */
+    footer{
+      margin-top: 18px;
+      color: rgba(255,255,255,.82);
+    }
+    .footer-card{
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 16px 30px;
+      position:relative;
+      z-index:2;
+    }
+    .footer-inner{
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(0,0,0,.65);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.35);
+    }
+    .footer-links{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px 14px;
+      align-items:center;
+      justify-content:center;
+      padding-bottom: 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      margin-bottom:12px;
+    }
+    .footer-links a{
+      color:#fff;
+      text-decoration:none;
+      font-weight:900;
+      font-size: 13px;
+      opacity:.9;
+    }
+    .footer-links a:hover{ opacity:1; text-decoration:underline; }
+    .legal{
+      font-size: 12px;
+      line-height:1.55;
+      color: rgba(255,255,255,.70);
+      max-width: 980px;
+      margin: 0 auto;
+      text-align:center;
+    }
+    .powered{
+      margin-top:10px;
+      text-align:center;
+      font-weight:900;
+      color: var(--accent-yellow);
+      font-size: 12px;
+      letter-spacing:.08em;
+    }
+
+    /* responsive */
+    @media (max-width: 1100px){
+      .hero{ grid-template-columns: 1fr; }
+      .hero-left{ border-right:none; border-bottom:1px solid var(--line); }
+      .subheads{ grid-template-columns: 1fr 1fr; }
+      .subhead:nth-child(2){ border-right:none; }
+      .subhead:nth-child(3), .subhead:nth-child(4){ border-top:1px solid var(--line); }
+      .grid-3{ grid-template-columns: 1fr; }
+      .gallery{ grid-template-columns: 1fr 1fr; }
+      .phases{ grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 650px){
+      .brand h1{ font-size:24px; }
+      .social{ gap:8px; }
+      .icon-btn{ width:36px;height:36px; }
+      .ticker-item{ min-width: 128px; }
+      .headline{ font-size: 26px; }
+      .subheads{ grid-template-columns: 1fr; }
+      .subhead{ border-right:none !important; border-top:1px solid var(--line); }
+      .subhead:first-child{ border-top:none; }
+      .gallery{ grid-template-columns: 1fr; }
+      .phases{ grid-template-columns: 1fr; }
+      .phase img{ height: 260px; }
+      .scatter img{ width: min(180px, 44vw); }
+    }
+    @media (prefers-reduced-motion: reduce){
+      .ticker-row{ animation:none; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Full background extension -->
+  <div class="bg-extend" aria-hidden="true"></div>
+
+  <!-- Scattered art layer -->
+  <div class="scatter-layer" id="scatterLayer" aria-hidden="true"></div>
+
+  <header>
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo" title="SNP500 logo gif">
+          <!-- MAIN LOGO (GIF) -->
+          <img src="images/IMG_8087.PNG" alt="SNP500 Logo (GIF)">
+        </div>
+        <h1>SNP500</h1>
+      </div>
+
+      <!-- ICON PLACEHOLDERS: replace icons in assets/icons/ -->
+      <div class="social" aria-label="Social links">
+        <a class="icon-btn" href="#" title="Telegram" aria-label="Telegram">
+          <img src="svg/svgviewer-output%20(2).svg" alt="Telegram">
+          <!-- <img src="svg\svgviewer-output (2).svg" alt=""> -->
+        </a>
+        <a class="icon-btn" href="#" title="X" aria-label="X">
+          <img src="svg/Twitter-X--Streamline-Bootstrap.svg" alt="">
+        </a>
+        <a class="icon-btn" href="#" title="Reddit" aria-label="Reddit">
+          <img src="svg/reddit-4.svg" alt="">
+        </a>
+        <a class="icon-btn" href="#" title="Spotify" aria-label="Spotify">
+          <img src="svg/spotify-2.svg" alt="">
+        </a>
+      </div>
+    </div>
+
+    <nav>
+      <div class="nav-inner">
+        <div class="tabs">
+          <a class="tab active" href="#home">CHART</a>
+          <a class="tab" href="#dyor">DYOR</a>
+          <a class="tab" href="#swap">SWAP</a>
+          <a class="tab" href="#bridge">BRIDGE</a>
+          <a class="tab" href="#roadmap">ROADMAP</a>
+          <a class="tab" href="#media">MEDIA</a>
+        </div>
+        <div class="mini">
+          <span class="pill">Ticker: <b>$SNP500</b></span>
+          <span class="pill" id="liveClock">00:00</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="ticker-strip" aria-label="Scrolling tickers">
+      <div class="ticker-wrap">
+        <div class="ticker-row" id="tickerRow">
+          <!-- duplicated in JS for seamless scroll -->
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 69,000%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 420%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg down">▼ -9%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 500%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 12%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg down">▼ -3%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 88%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 101%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg down">▼ -1%</span></div>
+          <div class="ticker-item"><span>SNP500</span><span class="chg up">▲ 7%</span></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="home">
+    <div class="paper">
+      <div class="paper-card">
+        <!-- HERO -->
+        <section class="hero">
+          <div class="hero-left">
+            <div class="frame">
+              <!-- HERO VIDEO/IMAGE PLACEHOLDER -->
+              <img class="media" src="gifs/IMG_8067.GIF" alt="Hero media placeholder">
+              <!-- <div class="caption">($SNP500 EXPLAINER FOR MID CURVE)</div> -->
+            </div>
+
+            <div style="margin-top:14px">
+              <div class="kicker">The Big Take</div>
+              <h2 class="headline">Thousands are waking up to the reality that SNP500 is more than a joke</h2>
+              <p class="lede">
+                In a slow, uncomfortable moment of clarity, thousands are beginning to realize something unsettling: SNP500 isn’t just a meme.
+
+What started as a stupid new ponzi has become a mirror held up to modern finance itself. SNP500 doesn’t ask for trust — it exposes the mechanics behind everything people already participate in. It strips away the polished language, the institutional costumes, the fake certainty.
+
+SNP500 isn’t promising innovation.
+It’s revealing the truth.
+
+In an era where markets are driven by narratives, virality, and belief more than fundamentals, SNP500 forces a question no one wants to answer: what actually makes something “legitimate”?
+
+This isn’t just about numbers on a chart.
+It’s about who decides what matters.
+
+And suddenly, people are paying attention.
+              </p>
+            </div>
+          </div>
+
+          <aside class="hero-right">
+            <div class="coin-block">
+              <!-- MAIN COIN (could be gif if you want) -->
+              <img class="coin" src="gifs/wolf2.2.gif" alt="SNP500 Coin">
+              <p class="coin-title">WTF is SNP500?</p>
+              <p class="coin-sub">This stupid token is living rent-free in the financial subconscious
+
+Search “SNP500” on X.
+Ask ChatGPT what a ponzi is.
+Search “stupid new ponzi” on Google.
+Check your group chats.
+Check your wallet.
+Check your own logic.
+
+We’re not hiding.
+
+SNP500 doesn’t chase attention — it spreads through recognition. Once you see it, you can’t unsee it.</p>
+
+              <a class="btn eth" href="#" id="etherscanBtn">Etherscan</a>
+              <a class="btn sol" href="#" id="solscanBtn">Solscan</a>
+              <a class="btn base" href="#" id="basescanBtn">Basescan</a>
+
+              <!-- <p class="coin-sub" style="margin-top:6px">
+                CLICK THE ICONS BELOW TO SWAP ON DEX/CHAIN or APP
+              </p> -->
+
+              <!-- DEX ICON PLACEHOLDERS -->
+              <!-- <div style="display:flex; gap:12px; flex-wrap:wrap; justify-content:center; padding-bottom:6px">
+                <a class="icon-btn" href="#" title="Uniswap" aria-label="Uniswap"><img src="assets/icons/uniswap.svg" alt=""></a>
+                <a class="icon-btn" href="#" title="Jupiter" aria-label="Jupiter"><img src="assets/icons/jupiter.svg" alt=""></a>
+                <a class="icon-btn" href="#" title="Aerodrome" aria-label="Aerodrome"><img src="assets/icons/aerodrome.svg" alt=""></a>
+                <a class="icon-btn" href="#" title="DEX" aria-label="DEX"><img src="assets/icons/dex.svg" alt=""></a>
+              </div>
+
+              <p class="coin-sub" style="margin-top:6px">
+                Check SNP500 out on CoinGecko and CoinMarketCap!
+              </p> -->
+
+              <!-- CG / CMC ICON PLACEHOLDERS -->
+              <!-- <div style="display:flex; gap:12px; justify-content:center">
+                <a class="icon-btn" href="#" title="CoinGecko" aria-label="CoinGecko"><img src="svg/images (8).png" alt=""></a>
+                <a class="icon-btn" href="#" title="CoinMarketCap" aria-label="CoinMarketCap"><img src="assets/icons/cmc.svg" alt=""></a>
+              </div> -->
+            </div>
+          </aside>
+        </section>
+
+        <!-- SUBHEADS -->
+        <section class="subheads">
+          <div class="subhead"><small>Opinion</small>Is the cure to male loneliness memeing SNP500 with your friends?</div>
+          <div class="subhead"><small>Explainer</small>In a world of rising costs, shrinking opportunities, and financial systems that feel unreachable, people don’t just want returns — they want relatability.</div>
+          <div class="subhead"><small>The secret ingredient is Belief</small>SNP500 isn’t hope.
+It’s shared understanding.</div>
+          <div class="subhead"><small>Culture</small>Laughing together at the absurdity becomes a form of relief. A way to admit we’re all playing the same game, pretending it’s different every cycle.</div>
+        </section>
+
+        <!-- DYOR / MANIFESTO -->
+        <section class="section" id="dyor">
+          <div class="grid-3">
+            <article class="col-card">
+              <div class="pad">
+                <h3 class="h2">Why honesty beats TradFi theater</h3>
+                <p class="p">
+                  Traditional finance sells confidence.
+Crypto sells narratives.
+SNP500 sells neither.
+
+It survives on belief — not belief in profits, but belief in awareness. The awareness that markets move because people decide they do. That “seriousness” is often just branding with better fonts.
+
+SNP500 doesn’t fight TradFi.
+It exposes it.
+
+                </p>
+                <p class="p muted" style="margin-top:10px">
+                  (Replace this text with your real manifesto content.)
+                </p>
+              </div>
+            </article>
+
+            <article class="col-card" style="grid-column: span 2;">
+              <div class="pad">
+                <h3 class="h2">SNP500 speaks their language because it doesn’t pretend to speak another.</h3>
+                <p class="p">
+                 Are charts just modern-day rituals?
+
+Speculation
+
+Candles. Patterns. Lines. Predictions.
+
+We draw meaning where we want it. SNP500 doesn’t claim to predict the future — it highlights how much of finance is collective imagination disguised as certainty.
+                </p>
+              </div>
+              <div class="frame" style="margin:0 14px 14px;">
+                <img class="media" src="images/IMG_8063.JPG" alt="Article image placeholder">
+                <div class="caption">(Printwell and his out-of-control money printer.)</div>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- SWAP / BRIDGE -->
+        <section class="section" id="swap">
+          <div class="grid-3">
+            <article class="col-card">
+              <div class="pad">
+                <h3 class="h2">5 reasons Gen Z understands SNP500 instantly</h3>
+                <p class="p">1.	They grew up watching systems fail
+	2.	They don’t trust polished authority
+	3.	They value transparency over promises
+	4.	They understand memes are culture, not jokes
+	5.	They know belief moves faster than fundamentals</p>
+                <div style="margin-top:12px" class="frame">
+                  <img class="media" src="images/IMG_8076.PNG" alt="Swap placeholder">
+                  <!-- <div class="caption">(Swap widget placeholder)</div> -->
+                </div>
+              </div>
+            </article>
+
+            <article class="col-card">
+              <div class="pad">
+                <h3 class="h2">Manifesto</h3>
+                <p class="p">You were born into a financial world that wasn’t designed for you.
+
+A world where access is limited, language is gatekept, and legitimacy is decided by people you’ll never meet. You inherited volatility, uncertainty, and systems that demand belief without honesty.
+
+SNP500 is not a solution.
+It’s a reset.
+
+It’s a blank canvas where nothing is hidden behind jargon. A symbol of markets stripped down to their core truth: people participate because they choose to.
+
+SNP500 belongs to no one and everyone.
+It exists for now, not promises.
+For awareness, not illusions.</p>
+                <div style="margin-top:12px" class="frame">
+                  <img class="media" src="images/IMG_8084.PNG" alt="Bridge placeholder">
+                  <div class="caption">(Bridge placeholder)</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="col-card">
+              <div class="pad">
+                <h3 class="h2">The Origins of SNP500</h3>
+                <p class="p">SNP500 stands for Stupid New Ponzi.
+
+The name wasn’t an accident. It was a reaction.
+
+A reaction to endless projects claiming to be “different.”
+A reaction to narratives pretending they aren’t cycles.
+A reaction to pretending this is anything other than belief-driven chaos.</p>
+                 <p class="p"><b>There is no savior dev.
+</b></p>
+                <p class="p"><b>There is no master plan.</b></p>
+<p class="p"><b>
+There is only participation.</b></p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- ROADMAP (4 ANCHOR IMAGES) -->
+        <section class="section roadmap" id="roadmap">
+          <div class="roadmap-head">
+            <h3 class="h2">Roadmap</h3>
+            <div class="hint">4 anchor images as phases. Your other media scatters behind the page.</div>
+          </div>
+
+          <div class="timeline">
+            <div class="phases">
+              <!-- ANCHOR #1 -->
+              <div class="phase">
+                <img src="images/IMG_8080.PNG" alt="Phase 1 Anchor Image">
+                <div class="meta">
+                  <div class="tag">Phase 01</div>
+                  <p class="title">Ignition</p>
+                  <p class="desc">Launch, memes, first wave of holders, vibe calibration.</p>
+                </div>
+              </div>
+
+              <!-- ANCHOR #2 -->
+              <div class="phase">
+                <img src="images/IMG_8081.PNG" alt="Phase 2 Anchor Image">
+                <div class="meta">
+                  <div class="tag">Phase 02</div>
+                  <p class="title">Signal Boost</p>
+                  <p class="desc">Community campaigns, content engine, partnerships, listings.</p>
+                </div>
+              </div>
+
+              <!-- ANCHOR #3 -->
+              <div class="phase">
+                <img src="images/IMG_8082.PNG" alt="Phase 3 Anchor Image">
+                <div class="meta">
+                  <div class="tag">Phase 03</div>
+                  <p class="title">Expansion</p>
+                  <p class="desc">Bigger media push, memes everywhere, utility experiments.</p>
+                </div>
+              </div>
+
+              <!-- ANCHOR #4 -->
+              <div class="phase">
+                <img src="images/IMG_8083.PNG" alt="Phase 4 Anchor Image">
+                <div class="meta">
+                  <div class="tag">Phase 04</div>
+                  <p class="title">SNP500 Era</p>
+                  <p class="desc">Full brand world. More art. More chaos. Cleaner execution.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- MEDIA -->
+        <section class="section" id="media">
+          <h3 class="h2">SNP500 became community-driven the moment people understood the joke</h3>
+          <p class="p muted" style="margin-bottom:12px">and stayed anyway.</p>
+
+          <div class="gallery">
+            <div class="thumb">
+              <img src="images/IMG_8072.JPG" alt="Media 01">
+              <div class="tcap">Stop trading and believe in something!</div>
+            </div>
+
+            <div class="thumb">
+              <img src="images/IMG_8086.PNG" alt="Media 02">
+              <div class="tcap">You’ll never be able to see him in his final form!</div>
+            </div>
+
+            <div class="thumb">
+              <img src="images/brod.png" alt="Media 03">
+              <div class="tcap">KOBE COMES BACK!? THE JOBS NOT DONE!?</div>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--line); margin:18px 0;">
+
+          <h3 class="h2">Closing Thought</h3>
+          <p class="p muted" style="margin-bottom:12px">
+SNP500 doesn’t ask you to believe in it.
+It asks you to recognize yourself in it.
+
+And once you do,
+there’s no going back.</p>
+
+          <div class="gallery" id="gallery15">
+            <div class="thumb"><img src="images/IMG_8084.PNG" alt="img01"><div class="tcap">img01</div></div>
+            <div class="thumb"><img src="images/IMG_8085.PNG" alt="img02"><div class="tcap">img02</div></div>
+            <div class="thumb"><img src="images/IMG_8062.JPG" alt="img03"><div class="tcap">img03</div></div>
+            <div class="thumb"><img src="images/IMG_8064.JPG" alt="img04"><div class="tcap">img04</div></div>
+
+            <!-- <div class="thumb"><img src="assets/images/img05.png" alt="img05"><div class="tcap">img05</div></div>
+            <div class="thumb"><img src="assets/images/img06.png" alt="img06"><div class="tcap">img06</div></div>
+            <div class="thumb"><img src="assets/images/img07.png" alt="img07"><div class="tcap">img07</div></div>
+            <div class="thumb"><img src="assets/images/img08.png" alt="img08"><div class="tcap">img08</div></div>
+            <div class="thumb"><img src="assets/images/img09.png" alt="img09"><div class="tcap">img09</div></div>
+            <div class="thumb"><img src="assets/images/img10.png" alt="img10"><div class="tcap">img10</div></div>
+            <div class="thumb"><img src="assets/images/img11.png" alt="img11"><div class="tcap">img11</div></div>
+            <div class="thumb"><img src="assets/images/img12.png" alt="img12"><div class="tcap">img12</div></div>
+            <div class="thumb"><img src="assets/images/img13.png" alt="img13"><div class="tcap">img13</div></div>
+            <div class="thumb"><img src="assets/images/img14.png" alt="img14"><div class="tcap">img14</div></div>
+            <div class="thumb"><img src="assets/images/img15.png" alt="img15"><div class="tcap">img15</div></div> -->
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--line); margin:18px 0;">
+
+          <!--
+          <h3 class="h2">GIFs</h3>
+          <p class="p muted" style="margin-bottom:12px">
+            You said <b>2 GIFs</b>: your <b>logo.gif</b> (already used in header) and another (example: wolf.gif).
+          </p>
+
+          <div class="gallery">
+            <div class="thumb">
+              <img src="assets/gifs/logo.gif" alt="logo gif">
+              <div class="tcap">logo.gif (main logo)</div>
+            </div>
+            <div class="thumb">
+              <img src="assets/gifs/wolf.gif" alt="wolf gif">
+              <div class="tcap">wolf.gif</div>
+            </div>
+            <div class="thumb">
+              <img src="assets/images/extra_placeholder.jpg" alt="extra placeholder">
+              <div class="tcap">Extra slot</div>
+            </div>
+          </div>
+          -->
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <div class="footer-card">
+        <div class="footer-inner">
+          <div class="footer-links">
+            <a href="#" title="Instagram">Instagram</a>
+            <a href="#" title="Brand Kit" style="color:var(--accent-yellow)">Brand Kit</a>
+            <a href="#" title="Telegram">Telegram</a>
+            <a href="#" title="DexTools">DexTools</a>
+            <a href="#" title="Dexscreener">Dexscreener</a>
+            <a href="#" title="Uniswap ETH">Uniswap ETH</a>
+            <a href="#" title="Aerodrome BASE">Aerodrome BASE</a>
+            <a href="#" title="Jupiter SOL">Jupiter SOL</a>
+            <a href="#" title="OpenSea">OpenSea</a>
+            <a href="#" title="Mirror">Mirror.xyz</a>
+            <a href="#" title="Compliance">MICA Compliance</a>
+          </div>
+
+          <p class="legal">
+            SNP500 is a meme token created for entertainment purposes only and has no association with any stocks,
+            equities, securities, indices, companies, or other financial or business entities. Any resemblance or association
+            is purely coincidental and intended for satirical or humorous purposes. This website is unofficial and operates
+            solely as a fan page dedicated to SNP500. Users accept full responsibility for any actions taken based on this content.
+          </p>
+
+          <div class="powered">Powered by Mayhem</div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // make ticker seamless by duplicating its children
+    (function duplicateTicker(){
+      const row = document.getElementById('tickerRow');
+      if(!row) return;
+      row.innerHTML = row.innerHTML + row.innerHTML;
+    })();
+
+    // live clock
+    (function clock(){
+      const el = document.getElementById('liveClock');
+      function tick(){
+        const d = new Date();
+        const hh = String(d.getHours()).padStart(2,'0');
+        const mm = String(d.getMinutes()).padStart(2,'0');
+        el.textContent = `${hh}:${mm}`;
+      }
+      tick();
+      setInterval(tick, 1000 * 10);
+    })();
+
+    // NOTE: Your scatter list is still the placeholder list.
+    // If you want the scatter to use YOUR images folder, replace these paths to "images/XXXX".
+    const SCATTER_MEDIA = [
+      "assets/images/img01.png",
+      "assets/images/img02.png",
+      "assets/images/img03.png",
+      "assets/images/img04.png",
+      "assets/images/img05.png",
+      "assets/images/img06.png",
+      "assets/images/img07.png",
+      "assets/images/img08.png",
+      "assets/images/img09.png",
+      "assets/images/img10.png",
+      "assets/images/img11.png",
+      "assets/gifs/wolf.gif"
+    ];
+
+    const scatterLayer = document.getElementById('scatterLayer');
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function placeScatter(){
+      if(!scatterLayer) return;
+      scatterLayer.innerHTML = "";
+
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      const count = w < 650 ? 6 : (w < 1100 ? 10 : 12);
+      const start = Math.floor(Math.random() * SCATTER_MEDIA.length);
+
+      for(let i=0;i<count;i++){
+        const src = SCATTER_MEDIA[(start + i) % SCATTER_MEDIA.length];
+        const node = document.createElement('div');
+        node.className = "scatter" + (src.endsWith(".gif") ? " is-gif" : "");
+
+        const safeW = Math.min(820, w * 0.78);
+        const safeH = Math.min(680, h * 0.74);
+        const safeX1 = (w - safeW) / 2;
+        const safeY1 = (h - safeH) / 2;
+        const safeX2 = safeX1 + safeW;
+        const safeY2 = safeY1 + safeH;
+
+        let x,y,tries=0;
+        do{
+          x = rand(0, w);
+          y = rand(0, h);
+          tries++;
+          if(tries>40) break;
+        } while (x>safeX1 && x<safeX2 && y>safeY1 && y<safeY2);
+
+        const rot = rand(-14, 14);
+        const scale = rand(0.85, 1.25);
+
+        node.style.left = x + "px";
+        node.style.top  = y + "px";
+        node.style.transform = `translate(-50%,-50%) rotate(${rot}deg) scale(${scale})`;
+
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+
+        node.appendChild(img);
+        scatterLayer.appendChild(node);
+      }
+    }
+
+    let rTimer = null;
+    window.addEventListener('resize', () => {
+      clearTimeout(rTimer);
+      rTimer = setTimeout(placeScatter, 220);
+    });
+
+    placeScatter();
+
+    document.querySelectorAll('a.tab[href^="#"]').forEach(a=>{
+      a.addEventListener('click', (e)=>{
+        const id = a.getAttribute('href');
+        const target = document.querySelector(id);
+        if(!target) return;
+        e.preventDefault();
+        target.scrollIntoView({behavior:"smooth", block:"start"});
+      });
+    });
+  </script>
+</body>
+</html>
